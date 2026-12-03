@@ -12,12 +12,14 @@ export const test: Test = async ({ Command, expect, Explorer, Locator, Panel, Si
 
   const varFolder = Locator('.Explorer .TreeItem[aria-label="var"]')
   const logFolder = Locator('.Explorer .TreeItem[aria-label="log"]')
+  // eslint-disable-next-line e2e/no-manual-retry -- Explorer must refresh after the separate WSL process changes the workspace.
   for (let i = 0; i < 8; i++) {
     await Explorer.refresh()
     const workspaceUri = await Command.execute('Workspace.getUri')
     // Root listings vary by distro; reveal the target even when it is virtualized.
     await Explorer.reveal(`${workspaceUri.replace(/\/$/, '')}/var`)
     try {
+      // eslint-disable-next-line e2e/no-manual-retry -- A failed assertion triggers another Explorer refresh.
       await expect(varFolder).toBeVisible()
       break
     } catch {

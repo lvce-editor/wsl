@@ -24,8 +24,11 @@ const runTerminalCommand = async (keyboard: Keyboard, command: string): Promise<
 
 const waitForText = async (expect: TestApi['expect'], locator: LocatorType, text: string): Promise<void> => {
   const deadline = Date.now() + 10_000
+  // The pinned browser assertion can finish before the native terminal has rendered the command output.
+  // eslint-disable-next-line e2e/no-manual-retry
   while (Date.now() < deadline) {
     try {
+      // eslint-disable-next-line e2e/no-manual-retry -- Retry this pinned terminal assertion until its deadline.
       await expect(locator).toContainText(text)
       return
     } catch {
@@ -35,11 +38,9 @@ const waitForText = async (expect: TestApi['expect'], locator: LocatorType, text
   await expect(locator).toContainText(text)
 }
 
-export const test: Test = async ({ Command, expect, Explorer, KeyBoard, Locator, QuickPick, SideBar, Workspace, Wsl }) => {
-  // Workspace.setPath converts this native filesystem path to a file URI for the terminal.
-  const terminalDirectory = await Command.execute('PlatformPaths.getTmpDir')
-  // eslint-disable-next-line @typescript-eslint/no-deprecated
-  await Workspace.setPath(terminalDirectory)
+export const test: Test = async ({ Command, expect, Explorer, FileSystem, KeyBoard, Locator, QuickPick, SideBar, Workspace, Wsl }) => {
+  const terminalDirectory = await FileSystem.getTmpDir({ scheme: 'file' })
+  await Workspace.setUri(terminalDirectory)
   await Command.execute('Layout.showPanel', 'Problems')
   // Selecting this tab starts and focuses the native terminal; Layout.showPanel alone does not.
   // eslint-disable-next-line e2e/no-direct-click, @typescript-eslint/no-deprecated
@@ -70,9 +71,11 @@ export const test: Test = async ({ Command, expect, Explorer, KeyBoard, Locator,
 
   await SideBar.open('Explorer')
   const bootEntry = Locator('.Explorer .TreeItem[aria-label="boot"]')
+  // eslint-disable-next-line e2e/no-manual-retry -- Explorer must refresh after the separate WSL process changes the workspace.
   for (let i = 0; i < 8; i++) {
     await Explorer.refresh()
     try {
+      // eslint-disable-next-line e2e/no-manual-retry -- A failed assertion triggers another Explorer refresh.
       await expect(bootEntry).toBeVisible()
       break
     } catch {

@@ -10,7 +10,8 @@ export const test: Test = async ({ Command, expect, Explorer, FileSystem, Locato
   await QuickPick.selectItem('WSL: Connect to WSL using Distro...', { waitUntil: 'quickPick' })
 
   const distroItems = Locator('.QuickPickItem')
-  await expect(distroItems.first()).toBeVisible()
+  const firstDistro = distroItems.nth(0)
+  await expect(firstDistro).toBeVisible()
   const installItems = Locator('.QuickPickItem', { hasText: 'Install New' })
   await expect(installItems).toHaveCount(0)
   await QuickPick.selectIndex(0)
@@ -18,9 +19,11 @@ export const test: Test = async ({ Command, expect, Explorer, FileSystem, Locato
   // Extension commands finish asynchronously; wait for the connected Explorer.
   await SideBar.open('Explorer')
   const bootEntry = Locator('.Explorer .TreeItem[aria-label="boot"]')
+  // eslint-disable-next-line e2e/no-manual-retry -- Explorer must refresh after the separate WSL process changes the workspace.
   for (let i = 0; i < 8; i++) {
     await Explorer.refresh()
     try {
+      // eslint-disable-next-line e2e/no-manual-retry -- A failed assertion triggers another Explorer refresh.
       await expect(bootEntry).toBeVisible()
       break
     } catch {

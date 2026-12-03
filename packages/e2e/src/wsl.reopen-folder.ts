@@ -2,9 +2,9 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'wsl.reopen-folder'
 
-const delay = (milliseconds: number): Promise<void> => {
+const delay = (): Promise<void> => {
   const schedule = (globalThis as unknown as { setTimeout: (callback: () => void, delay: number) => unknown }).setTimeout
-  return new Promise((resolve) => schedule(resolve, milliseconds))
+  return new Promise((resolve) => schedule(resolve, 100))
 }
 
 export const test: Test = async ({ Command, expect, Explorer, FileSystem, Locator, Output, QuickPick, SideBar, Workspace, Wsl }) => {
@@ -28,12 +28,13 @@ export const test: Test = async ({ Command, expect, Explorer, FileSystem, Locato
 
   const deadline = Date.now() + 20_000
   let workspaceUri: unknown
+  // eslint-disable-next-line e2e/no-manual-retry -- The pinned framework has no matcher for the workspace URI returned by RPC.
   while (Date.now() < deadline) {
     workspaceUri = await Command.execute('Workspace.getUri')
     if (typeof workspaceUri === 'string' && workspaceUri.startsWith('wsl://')) {
       break
     }
-    await delay(100)
+    await delay()
   }
   if (typeof workspaceUri !== 'string' || !workspaceUri.startsWith('wsl://')) {
     await Output.show()
@@ -47,13 +48,15 @@ export const test: Test = async ({ Command, expect, Explorer, FileSystem, Locato
   await SideBar.open('Explorer')
   const fixtureEntry = Locator('.Explorer .TreeItem[aria-label="fixture # ✓.txt"]')
   const explorerDeadline = Date.now() + 20_000
+  // eslint-disable-next-line e2e/no-manual-retry -- Refresh Explorer until it renders the reopened workspace.
   while (Date.now() < explorerDeadline) {
     await Explorer.refresh()
     try {
+      // eslint-disable-next-line e2e/no-manual-retry -- A failed assertion triggers another Explorer refresh.
       await expect(fixtureEntry).toBeVisible()
       break
     } catch {
-      await delay(100)
+      await delay()
     }
   }
   await expect(fixtureEntry).toBeVisible()
