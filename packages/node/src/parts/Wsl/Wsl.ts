@@ -59,7 +59,7 @@ export const parseWslUri = (uri: string): { distribution: string; path: string }
     throw new Error(`Expected wsl URI, received ${uri}`)
   }
   const authority = /^wsl:\/\/([^/?#]*)/i.exec(uri)?.[1]
-  if (!url.hostname || !authority) {
+  if (!authority || !url.hostname) {
     throw new Error(`WSL URI has no distribution: ${uri}`)
   }
   if (url.username || url.password || url.port) {

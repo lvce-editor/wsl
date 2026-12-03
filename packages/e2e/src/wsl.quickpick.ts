@@ -10,10 +10,12 @@ export const test: Test = async ({ Command, expect, Locator, QuickPick, Wsl }) =
   if (!extension) {
     throw new Error(JSON.stringify(extensions))
   }
-  if (!Array.isArray(extension.activation) || !extension.activation.includes('onCommand:wsl.connectUsingDistro')) {
-    throw new Error(JSON.stringify(extension))
-  }
-  if (!Array.isArray(extension.activation) || !extension.activation.includes('onCommand:wsl.installDistro')) {
+  if (
+    !Array.isArray(extension.activation) ||
+    !extension.activation.includes('onCommand:wsl.connectUsingDistro') ||
+    !Array.isArray(extension.activation) ||
+    !extension.activation.includes('onCommand:wsl.installDistro')
+  ) {
     throw new Error(JSON.stringify(extension))
   }
   await QuickPick.open()
