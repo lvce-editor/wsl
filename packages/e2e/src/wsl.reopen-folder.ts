@@ -64,5 +64,9 @@ export const test: Test = async ({ Command, expect, Explorer, FileSystem, Locato
   if (entries.every((entry: { readonly name: string }) => entry.name !== 'fixture # ✓.txt')) {
     throw new Error(`WSL workspace ${workspaceUri} did not contain the fixture file`)
   }
-  await FileSystem.shouldHaveFile(`${workspaceUri}/fixture%20%23%20%E2%9C%93.txt`, 'WSL folder fixture')
+  // eslint-disable-next-line e2e/prefer-should-have-helper -- FileSystem.shouldHaveFile reports this wsl:// file as not found in all WSL CI jobs; readFile reads it.
+  const fixtureContent = await FileSystem.readFile(`${workspaceUri}/fixture%20%23%20%E2%9C%93.txt`)
+  if (fixtureContent !== 'WSL folder fixture') {
+    throw new Error(`Expected WSL fixture file to contain its original content, received ${fixtureContent}`)
+  }
 }
