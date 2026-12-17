@@ -38,10 +38,10 @@ const waitForText = async (expect: TestApi['expect'], locator: LocatorType, text
   await expect(locator).toContainText(text)
 }
 
-export const test: Test = async ({ Command, expect, Explorer, FileSystem, KeyBoard, Locator, QuickPick, SideBar, Workspace, Wsl }) => {
+export const test: Test = async ({ Command, expect, Explorer, FileSystem, KeyBoard, Locator, Panel, QuickPick, SideBar, Workspace, Wsl }) => {
   const terminalDirectory = await FileSystem.getTmpDir({ scheme: 'file' })
   await Workspace.setUri(terminalDirectory)
-  await Command.execute('Layout.showPanel', 'Problems')
+  await Panel.open('Problems')
   // Selecting this tab starts and focuses the native terminal; Layout.showPanel alone does not.
   // eslint-disable-next-line e2e/no-direct-click, @typescript-eslint/no-deprecated
   await Locator('.PanelTab[name="Terminals"]').click()
@@ -56,7 +56,7 @@ export const test: Test = async ({ Command, expect, Explorer, FileSystem, KeyBoa
   await waitForText(expect, terminalRows, '52501')
   await runTerminalCommand(KeyBoard, 'exit')
   await expect(terminal).toHaveCount(0)
-  await Command.execute('Layout.hidePanel')
+  await Panel.hide()
 
   await Wsl.enableExtension()
   const extensions = await Command.execute('ExtensionManagement.getExtensions')
